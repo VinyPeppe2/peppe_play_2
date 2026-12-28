@@ -1,0 +1,195 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Peppe Play</title>
+<meta name="claude:search" content="App com TV por links do YouTube, pastas de músicas do próprio aparelho, sequência por data e letra, em painel escuro com botões grandes.">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#fff;--tx:#0f0f0f;--ch:#f2f2f2;--ln:#e5e5e5;color-scheme:light}
+body.escuro{--bg:#0f0f0f;--tx:#f1f1f1;--ch:#272727;--ln:#303030;color-scheme:dark}
+body{margin:0;padding:0 16px calc(170px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--tx);font:16px Roboto,"Segoe UI",system-ui,sans-serif}
+button,input,select,.bt{font:500 1rem Roboto,"Segoe UI",system-ui,sans-serif;min-height:44px;border:0;border-radius:24px;background:var(--ch);color:var(--tx);padding:8px 18px;box-sizing:border-box;text-align:center;text-decoration:none;cursor:pointer}
+button:hover,.bt:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #065fd4}
+.az{background:#065fd4;color:#fff}.vd{background:#1f8a45;color:#fff}.on{background:var(--tx);color:var(--bg)}
+nav,.fila{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.fila>*{flex:1}
+main{display:grid;gap:20px}@media(min-width:900px){main{grid-template-columns:3fr 2fr;align-items:start}}
+h2{font-size:1.15rem;margin:8px 0}
+#tela{aspect-ratio:16/9;max-height:45vh;max-width:80vh;margin:auto;background:#000;color:#fff;border-radius:16px;overflow:hidden;display:grid;place-items:center}#tela>*{grid-area:1/1;width:100%;height:100%;border:0}#tela p{height:auto;text-align:center}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grade button{min-height:88px;border-radius:16px}
+.item{border-bottom:1px solid var(--ln);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px}.item>:first-child{flex:1 0 100%;text-align:left}
+#letra{white-space:pre-wrap;font-size:1.5rem;text-align:center}video{border-radius:16px}
+.w{width:100%;margin:5px 0}[hidden]{display:none!important}.culto .edit,.ctl .edit,.ctl #bib,.ctl nav [data-v],.ctl #novo{display:none!important}
+.ctl main{grid-template-columns:1fr!important}.ctl #canais button{min-height:72px;font-size:1.4rem}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--ln);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));text-align:center;transition:transform .3s}footer.some{transform:translateY(100%)}
+footer .fila{margin:4px 0 0}#tocar{background:#065fd4;color:#fff;flex:2}#barra{width:100%;min-height:0;padding:0}
+dialog{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:20px;width:min(90%,440px)}
+</style><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+main{grid-template-columns:minmax(0,1fr)!important;align-items:start}
+@media(min-width:800px){main:not(.so1){grid-template-columns:minmax(0,1fr) 320px!important}.recolhe main:not(.so1){grid-template-columns:minmax(0,1fr)!important}}
+.recolhe #lado{display:none}
+#lado{display:flex;flex-direction:column;gap:12px}
+#canais{display:flex;flex-direction:column;margin:0}#canais button{flex:none;text-align:left;border-radius:12px;min-height:64px}
+#canais button::before{content:"▶  "}
+#tela{width:100%;max-height:none;max-width:max(320px,calc((100vh - 300px)*1.78))}
+#yq,#yb{display:none!important}#busca{flex:1 1 220px;border:1px solid var(--ln)}
+nav img{width:44px;height:44px}
+</style></head><body>
+<nav class="edit"><button data-v="">Início</button><button data-v="tv">TV</button><button data-v="bib">Músicas e pastas</button><button id="novo" class="az">+ Cadastrar</button><button id="tema" aria-label="Claro ou escuro">🌙</button><button id="mais" aria-label="Configurações">⋮</button><button id="ajuda" class="vd">Se sair do ar, aperte aqui</button></nav>
+<main>
+<section id="tv"><h2>TV ao vivo</h2><div class="fila" id="canais"></div><div id="tela"><p>Toque em um canal</p><iframe id="fr" title="Vídeo" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe></div>
+<div class="fila"><button class="az" id="cast">Transmitir para a TV</button><button id="cheia">Tela cheia</button></div>
+<div class="fila edit"><button id="trocar">Editar canal</button><button id="comp">Compartilhar link</button><a class="bt" id="yt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a></div>
+<div class="edit"><input class="w" id="yq" placeholder="Pesquisar no YouTube" aria-label="Pesquisar no YouTube"><a class="bt w" style="display:block" id="yb" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Buscar</a></div></section>
+<section id="bib"><h2>Minhas pastas e músicas</h2><div class="grade edit" id="pastas"></div>
+<div class="edit"><div id="todas"></div></div>
+<h2>Sequência do dia</h2><input type="date" id="dia" aria-label="Dia"><div id="seq"></div><video id="p" class="w" playsinline hidden></video><div id="letra"></div>
+<button class="w" id="modo">Entrar no modo simples</button></section>
+</main>
+<footer><div id="agora">Nada tocando</div><input type="range" id="barra" value="0" max="100" aria-label="Avançar ou voltar no tempo"><div class="fila"><button id="menos">-10 s</button><button id="ant">Anterior</button><button id="tocar">Tocar</button><button id="prox">Próxima</button><button id="parar">Parar</button><button id="mm">+10 s</button><select id="vel" aria-label="Velocidade"><option value="0.75">Lento 0,75x</option><option value="1" selected>Normal 1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option><option value="2">2x</option></select></div></footer>
+<dialog id="dlg"><p id="msg"></p><input class="w" id="campo"><div class="fila"><button id="ok" class="vd">OK</button><button id="nao">Cancelar</button></div></dialog>
+<dialog id="cad"><h2>Cadastrar</h2><input class="w" id="pasta" placeholder="Pasta (ex.: Favoritas)" aria-label="Pasta"><label class="bt w az" style="display:block">Escolher músicas ou vídeos<input type="file" id="arq" accept="audio/*,video/*" multiple hidden></label><p>Ou um link:</p><input class="w" id="nn" placeholder="Nome" aria-label="Nome"><input class="w" id="nu" placeholder="https://..." aria-label="Link"><div class="fila"><button id="sc">Salvar como canal de TV</button><button id="sm">Salvar na pasta</button><button id="fc">Fechar</button></div></dialog>
+<dialog id="cfg"><h2>Como você vai usar?</h2><select class="w" id="uso" aria-label="Modelo de tela"><option value="bib">Músicas</option><option value="tv">TV</option><option value="">Os dois</option><option value="ctl">Controle remoto</option></select><p><label><input type="checkbox" id="auto" style="min-height:0"> Esconder os controles enquanto toca</label></p><button class="w vd" id="fcfg">Pronto</button></dialog>
+<dialog id="ed"><h2>Editar</h2><input class="w" id="en" aria-label="Nome" placeholder="Nome"><input class="w" id="eu" aria-label="Link" placeholder="https://..."><div class="fila"><button id="es" class="az">Salvar</button><button id="ex">Excluir</button><button id="ec">Cancelar</button></div></dialog>
+<script>
+const localStorage=(a=>({getItem:k=>a().getItem('pp_'+k),setItem:(k,v)=>a().setItem('pp_'+k,v)}))(()=>window.localStorage);
+const $=id=>document.getElementById(id),p=$('p'),fr=$('fr');
+let db,musicas=[],dias={},atual=null,aberta='',canal='SBT',links={};
+try{links=JSON.parse(localStorage.getItem('canais'))||{}}catch(e){}
+try{if(!localStorage.getItem('sbt1')){links.SBT='https://youtu.be/VwWqQhXR1hY';localStorage.setItem('canais',JSON.stringify(links));localStorage.setItem('sbt1','1')}}catch(e){links.SBT=links.SBT||'https://youtu.be/VwWqQhXR1hY'}
+try{if(!localStorage.getItem('demo1')){links['Filme: Sintel']='https://www.youtube.com/watch?v=eRsGyueVLvQ';localStorage.setItem('canais',JSON.stringify(links));localStorage.setItem('demo1','1')}}catch(e){}
+try{if(!localStorage.getItem('news1')){links['SBT News']='https://www.youtube.com/@sbtnews/live';localStorage.setItem('canais',JSON.stringify(links));localStorage.setItem('news1','1')}}catch(e){}
+const h=new Date();$('dia').value=new Date(h-h.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function el(t,x,c,f){const e=document.createElement(t);e.textContent=x;e.className=c||'';if(f)e.onclick=f;return e}
+function dialogo(msg,val,fn){$('msg').textContent=msg;$('campo').hidden=val===null;$('campo').value=val||'';$('dlg').showModal();$('ok').onclick=()=>{$('dlg').close();fn&&fn($('campo').value.trim())}}
+$('nao').onclick=()=>$('dlg').close();
+const falha=()=>dialogo('Não deu para salvar. Veja o espaço do aparelho.',null);
+const rq=indexedDB.open('peppeplay',1);
+rq.onupgradeneeded=()=>{rq.result.createObjectStore('m',{keyPath:'id',autoIncrement:true});rq.result.createObjectStore('d')};
+rq.onerror=falha;rq.onsuccess=()=>{db=rq.result;navigator.storage?.persist?.();ler()};
+function ler(){const t=db.transaction(['m','d']),m=t.objectStore('m').getAll(),d=t.objectStore('d'),k=d.getAllKeys(),v=d.getAll();t.oncomplete=()=>{musicas=m.result;dias=Object.fromEntries(k.result.map((x,i)=>[x,v.result[i]]));ver()}}
+function gravar(s,fn){const t=db.transaction(s,'readwrite');fn(t.objectStore(s));t.oncomplete=ler;t.onabort=falha}
+const lista=()=>(dias[$('dia').value]||[]).filter(id=>musicas.some(m=>m.id===id));
+const porDia=l=>gravar('d',s=>s.put(l,$('dia').value));
+const achar=id=>musicas.find(m=>m.id===id);
+function item(...f){const d=el('div','','item');d.append(...f);return d}
+function ver(){
+ const nomes=[...new Set(musicas.map(m=>m.pasta||'Geral'))];
+ $('pastas').replaceChildren(...nomes.map(n=>el('button','📁 '+n+' ('+musicas.filter(m=>(m.pasta||'Geral')===n).length+')',n===aberta?'on':'',()=>{aberta=aberta===n?'':n;$('pasta').value=aberta;ver()})));
+ $('todas').replaceChildren(...musicas.filter(m=>(m.pasta||'Geral')===aberta).map(m=>item(el('span',m.nome),
+  el('button','Colocar no dia','',()=>{if(!lista().includes(m.id))porDia([...lista(),m.id])}),
+  el('button','Editar','',()=>editar(m.nome,m.url,(n,u)=>{m.nome=n;if(m.url)m.url=u;gravar('m',s=>s.put(m))},()=>{if(atual===m.id)parar();gravar('m',s=>s.delete(m.id))})),
+  el('button','Letra','',()=>dialogo('Cole a letra (ela aparece ao tocar):',m.letra||'',t=>{m.letra=t;gravar('m',s=>s.put(m))})))));
+ const l=lista();
+ $('seq').replaceChildren(...l.map((id,i)=>item(el('button',(i+1)+'. '+achar(id).nome,id===atual?'on':'',()=>escolher(id)),
+  el('button','Subir','edit',()=>{if(i){const n=[...l];[n[i-1],n[i]]=[n[i],n[i-1]];porDia(n)}}),
+  el('button','Tirar','edit',()=>{if(id===atual)parar();porDia(l.filter(x=>x!==id))}))));
+ if(!l.length)$('seq').textContent='Abra uma pasta e toque em Colocar no dia.';
+}
+function fecharTv(){fr.removeAttribute('src');fr.hidden=true}
+function parar(){p.pause();p.removeAttribute('src');p.load();p.hidden=true;atual=null;$('letra').textContent='';$('agora').textContent='Nada tocando';fecharTv()}
+function video(url){const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|shorts\/))([\w-]{11})/);const b=url.match(/video\.blender\.org\/w\/(\w+)/);if(b)return'https://video.blender.org/videos/embed/'+b[1]+'?autoplay=1';return m&&'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&enablejsapi=1'}
+function tv(url,nome){p.pause();$('yt').href=url;$('agora').textContent=nome;const e=video(url);if(e){fr.src=e;fr.hidden=false}else{fecharTv();dialogo('Este link não toca aqui dentro. Use o botão Abrir no YouTube.',null)}}
+function escolher(id){const m=achar(id);parar();atual=id;$('agora').textContent=m.nome;$('letra').textContent=m.letra||'';
+ if(m.url){$('tv').hidden=false;tv(m.url,m.nome)}else{URL.revokeObjectURL(p.dataset.u);p.src=p.dataset.u=URL.createObjectURL(m.arquivo);p.hidden=!m.arquivo.type.startsWith('video');p.play().catch(()=>{})}ver()}
+function pular(d){const l=lista(),id=l[l.indexOf(atual)+d];if(id!==undefined)escolher(id)}
+function editarCanal(){dialogo('Cole o link do vídeo ao vivo de '+canal+':',links[canal]||'',u=>{if(!/^https:\/\/\S+$/.test(u))return;links[canal]=u;try{localStorage.setItem('canais',JSON.stringify(links))}catch(e){}tv(u,canal)})}
+function canais(){$('canais').replaceChildren(...[...new Set(Object.keys(links))].map(c=>el('button',c,c===canal?'on':'',()=>{canal=c;canais();if(links[c]&&(!video(links[c])||links[c].includes('VwWqQhXR1hY'))){parar();$('yt').href=links[c];$('agora').textContent=c+' aberto no YouTube';window.open(links[c],'tvyoutube');return}links[c]?tv(links[c],c):editarCanal()})))}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;$('tv').hidden=v==='bib';$('bib').hidden=v==='tv';document.body.classList.toggle('ctl',v==='ctl');document.querySelector('main').style.gridTemplateColumns=v?'1fr':''});
+$('arq').onchange=e=>{const fs=[...e.target.files],pasta=$('pasta').value.trim()||'Geral';aberta=pasta;gravar('m',s=>fs.forEach(f=>s.add({nome:f.name.replace(/\.\w+$/,''),arquivo:f,pasta})));e.target.value='';$('cad').close()};
+$('dia').onchange=()=>{parar();ver()};
+$('tocar').onclick=()=>{if(atual===null||!p.src){const id=atual??lista()[0];if(id!==undefined)escolher(id);return}p.paused?p.play().catch(()=>{}):p.pause()};
+$('ant').onclick=()=>pular(-1);$('prox').onclick=()=>pular(1);$('parar').onclick=()=>{parar();ver()};
+p.onplay=()=>{$('tocar').textContent='Pausar';navigator.wakeLock?.request('screen').catch(()=>{})};p.onpause=p.onemptied=()=>$('tocar').textContent='Tocar';
+let apagar;
+function editar(nome,url,salvar,excluir){$('en').value=nome;$('eu').value=url||'';$('eu').hidden=url===undefined;apagar=false;$('ex').textContent='Excluir';$('ed').showModal();
+$('es').onclick=()=>{const n=$('en').value.trim(),u=$('eu').value.trim();if(!n||(url!==undefined&&!/^https:\/\/\S+$/.test(u))){$('es').textContent='Confira nome e link';return}$('es').textContent='Salvar';$('ed').close();salvar(n,u)};
+$('ex').onclick=()=>{if(!apagar){apagar=true;$('ex').textContent='Toque de novo para excluir';return}$('ed').close();excluir()}}
+$('ec').onclick=()=>$('ed').close();
+const guardar=()=>{try{localStorage.setItem('canais',JSON.stringify(links))}catch(e){}canais()};
+$('trocar').onclick=()=>{const velho=canal;if(!links[velho])return dialogo('Toque primeiro no canal que quer editar.',null);editar(velho,links[velho],(n,u)=>{if(n!==velho&&links[n])return dialogo('Já existe um canal com esse nome.',null);links=Object.fromEntries(Object.entries(links).map(([k,v])=>k===velho?[n,u]:[k,v]));canal=n;parar();guardar()},()=>{delete links[velho];parar();guardar()})};
+$('ajuda').onclick=()=>{if(fr.src)fr.src=fr.src;else dialogo('Toque no canal de novo. Se não voltar, confira o Wi-Fi.',null)};
+$('cheia').onclick=()=>$('tela').requestFullscreen?.();
+$('cast').onclick=()=>{const a=navigator.userAgent;dialogo(/Android/.test(a)?'Deslize duas vezes do topo para baixo e toque em Transmitir, Smart View ou Compartilhamento de tela. Escolha a TV.':/iPhone|iPad/.test(a)?'Abra a Central de Controle, toque em Espelhar Tela (dois retângulos) e escolha a TV.':/Windows/.test(a)?'Aperte as teclas Windows + K e escolha a TV. No Edge, também dá: três pontinhos > Mais ferramentas > Transmitir mídia para um dispositivo.':'Procure Transmitir ou Espelhar tela no seu aparelho. O cabo HDMI também funciona.',null)};
+$('comp').onclick=()=>{const u=links[canal];if(!u)return dialogo('Salve o link do canal primeiro.',null);navigator.share?navigator.share({url:u}).catch(()=>{}):dialogo('Copie o link:',u)};
+$('modo').onclick=()=>{$('modo').textContent=document.body.classList.toggle('culto')?'Sair do modo simples':'Entrar no modo simples';const c=document.body.classList.contains('culto');$('tv').hidden=c||$('uso').value==='bib';$('bib').hidden=!c&&$('uso').value==='tv'};
+$('yq').oninput=()=>$('yb').href='https://www.youtube.com/results?search_query='+encodeURIComponent($('yq').value);
+canais();
+const f=document.querySelector('footer'),g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function tema(e){document.body.classList.toggle('escuro',e);$('tema').textContent=e?'☀️':'🌙'}
+tema(g('tema')==='escuro');$('tema').onclick=()=>{const e=!document.body.classList.contains('escuro');tema(e);sv('tema',e?'escuro':'claro')};
+function usar(v){$('uso').value=v;$('tv').hidden=v==='bib';$('bib').hidden=v==='tv';document.querySelector('main').style.gridTemplateColumns=v?'1fr':''}
+const u=g('uso');usar(u??'bib');if(u===null)$('cfg').showModal();
+$('mais').onclick=()=>$('cfg').showModal();$('uso').onchange=()=>{usar($('uso').value);sv('uso',$('uso').value)};$('fcfg').onclick=()=>{sv('uso',$('uso').value);$('cfg').close()};
+$('auto').checked=g('auto')==='1';$('auto').onchange=()=>{sv('auto',$('auto').checked?'1':'0');mostrar()};
+let t;function mostrar(){f.classList.remove('some');clearTimeout(t);t=setTimeout(()=>{if($('auto').checked&&!p.paused&&!f.contains(document.activeElement))f.classList.add('some')},4000)}
+['mousemove','pointerdown','keydown'].forEach(n=>addEventListener(n,mostrar));p.addEventListener('playing',mostrar);p.addEventListener('pause',mostrar);
+const vel=()=>{const v=+$('vel').value;p.playbackRate=v;fr.contentWindow?.postMessage(JSON.stringify({event:'command',func:'setPlaybackRate',args:[v]}),'https://www.youtube.com')};
+$('vel').onchange=vel;p.addEventListener('playing',vel);fr.onload=()=>setTimeout(vel,1500);
+p.ontimeupdate=()=>$('barra').value=p.currentTime/p.duration*100||0;
+$('barra').oninput=()=>{if(p.duration)p.currentTime=$('barra').value/100*p.duration};
+$('menos').onclick=()=>p.currentTime-=10;$('mm').onclick=()=>p.currentTime+=10;
+$('novo').onclick=()=>$('cad').showModal();$('fc').onclick=()=>$('cad').close();
+function link(){const nome=$('nn').value.trim(),url=$('nu').value.trim();if(nome&&/^https:\/\/\S+$/.test(url))return{nome,url};dialogo('Preencha o nome e um link que comece com https://',null)}
+$('sc').onclick=()=>{const l=link();if(!l)return;links[l.nome]=l.url;sv('canais',JSON.stringify(links));canais();$('nn').value=$('nu').value='';$('cad').close()};
+$('sm').onclick=()=>{const l=link();if(!l)return;l.pasta=$('pasta').value.trim()||'Geral';aberta=l.pasta;gravar('m',s=>s.add(l));$('nn').value=$('nu').value='';$('cad').close()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script><script>
+(()=>{const g=id=>document.getElementById(id),nav=document.querySelector('nav'),main=document.querySelector('main');
+const lado=document.createElement('div');lado.id='lado';lado.append(g('canais'),g('bib'));main.append(lado);
+const bt=(t,f,l)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;b.setAttribute('aria-label',l||t);return b};
+const logo=new Image();logo.src='icon-192.png';logo.alt='';
+const q=document.createElement('input');q.id='busca';q.placeholder='Buscar aqui (Enter procura no YouTube)';q.setAttribute('aria-label','Buscar');
+const menu=bt('☰',()=>document.body.classList.toggle('recolhe'),'Recolher ou mostrar a lista');menu.className='edit';
+nav.prepend(menu,logo,q);
+const filtrar=()=>{const t=q.value.toLowerCase();document.querySelectorAll('#canais button,#todas .item').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(t))};
+q.oninput=filtrar;q.onkeydown=e=>{if(e.key==='Enter'&&q.value.trim())window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q.value),'tvyoutube')};
+new MutationObserver(filtrar).observe(lado,{childList:true,subtree:true});
+const ajustar=()=>{main.classList.toggle('so1',g('bib').hidden&&g('tv').hidden);g('canais').hidden=g('tv').hidden;main.classList.toggle('so1',g('tv').hidden)};
+new MutationObserver(ajustar).observe(g('tv'),{attributes:true,attributeFilter:['hidden']});ajustar();
+let pedido;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e});
+const inst=bt('⬇ Instalar app',async()=>{if(pedido){pedido.prompt();pedido=null}else dialogo('No Edge: três pontinhos > Apps > Instalar este site como um aplicativo. No Chrome do celular: menu > Adicionar à tela inicial. Se já instalou, abra pelo ícone.',null)});inst.className='edit';
+g('ajuda').before(inst);})();
+</script>
+<style>#palco{position:relative}#palco video{display:block;margin:0}
+#sobre{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;gap:8px;padding:10px;background:linear-gradient(#000b,#0000);opacity:0;pointer-events:none;transition:opacity .3s}
+#palco.ver #sobre{opacity:1;pointer-events:auto}#sobre button{background:#0009;color:#fff;min-width:48px;padding:8px;font-size:1.3rem}</style>
+<script>
+(()=>{const v=document.getElementById('p'),palco=document.createElement('div'),sobre=document.createElement('div');palco.id='palco';sobre.id='sobre';
+v.before(palco);palco.append(v,sobre);
+for(const [t,id,n] of [['⏮','ant','Anterior'],['⏪','menos','Voltar 10 segundos'],['⏯','tocar','Tocar ou pausar'],['⏩','mm','Avançar 10 segundos'],['⏭','prox','Próxima'],['⛶','','Tela cheia']]){
+const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',n);
+b.onclick=()=>id?document.getElementById(id).click():document.fullscreenElement?document.exitFullscreen():palco.requestFullscreen?.();sobre.append(b)}
+const esconder=()=>palco.hidden=v.hidden;new MutationObserver(esconder).observe(v,{attributes:true,attributeFilter:['hidden']});esconder();
+let t;const mostrar=()=>{palco.classList.add('ver');clearTimeout(t);t=setTimeout(()=>palco.classList.remove('ver'),4000)};
+palco.addEventListener('pointermove',mostrar);palco.addEventListener('pointerdown',mostrar);v.addEventListener('play',mostrar);})();
+</script>
+<script>
+(()=>{const fr=document.getElementById('fr'),f=document.querySelector('footer');
+const ajusta=()=>{f.hidden=!fr.hidden;document.body.style.paddingBottom=f.hidden?'24px':''};
+new MutationObserver(ajusta).observe(fr,{attributes:true,attributeFilter:['hidden']});ajusta();})();
+</script>
+<style>#filmes{min-width:0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin:14px 0}
+#cartoes button{background:none;border-radius:12px;padding:0;text-align:left}.capa{display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;color:#fff;font-size:1.4rem;text-align:center}.capa>*{grid-area:1/1}.capa img{width:100%;height:100%;object-fit:cover}#cartoes small{display:block;opacity:.7;margin-bottom:6px}.filmando footer{display:none}nav b{line-height:1.1;align-self:center}</style>
+<script>
+(()=>{const g=id=>document.getElementById(id),nav=document.querySelector('nav'),main=document.querySelector('main');
+const marca=document.createElement('b');marca.textContent='PEPPE PLAY';marca.style.maxWidth='70px';nav.querySelector('img').after(marca);document.title='Peppe Play';
+const sec=document.createElement('section');sec.id='filmes';sec.hidden=true;sec.innerHTML='<h2>Filmes</h2><div class="chips" id="gen"></div><div class="chips" id="ori"></div><div id="cartoes"></div><button id="mais-filmes">Carregar mais filmes</button><p>Filmes: © Blender Foundation / Blender Studio. Licença de cada um na página de origem.</p>';main.prepend(sec);
+let todos=[],genero='Todos',origem='Todos',n=20;
+function chips(id,campo,sel,escolher){g(id).replaceChildren(...['Todos',...new Set(todos.map(f=>f[campo]))].map(v=>el('button',v,v===sel?'on':'',()=>{escolher(v);n=20;desenha()})))}
+function desenha(){chips('gen','genero',genero,v=>genero=v);chips('ori','origem',origem,v=>origem=v);
+const l=todos.filter(f=>(genero==='Todos'||f.genero===genero)&&(origem==='Todos'||f.origem===origem));
+g('cartoes').replaceChildren(...l.slice(0,n).map(f=>{const b=el('button',''),c=el('span','','capa');c.style.background=f.cor||'#333';c.append(el('span',f.titulo));
+if(f.capa){const im=new Image();im.alt='';im.onerror=()=>im.remove();im.src=f.capa;c.append(im)}
+b.append(c,el('strong',f.titulo),el('small',f.info+' • '+f.origem));b.onclick=()=>abrir(f);return b}));g('mais-filmes').hidden=l.length<=n}
+function sair(){sec.hidden=true;document.body.classList.remove('filmando');bt.className=''}
+function abrir(f){if(!video(f.url)){window.open(f.url,'_blank','noopener');return}sair();g('tv').hidden=false;tv(f.url,f.titulo);voltar.hidden=false;scrollTo(0,0)}
+const voltar=el('button','← Voltar aos filmes','w az',()=>bt.click());voltar.hidden=true;g('tv').prepend(voltar);
+const bt=el('button','Filmes','',()=>{parar();voltar.hidden=true;g('tv').hidden=true;g('bib').hidden=true;sec.hidden=false;document.body.classList.add('filmando');bt.className='on'});
+bt.dataset.f='1';nav.querySelector('[data-v=tv]').after(bt);
+nav.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{sair();voltar.hidden=true}));
+g('canais').addEventListener('click',()=>voltar.hidden=true);
+g('mais-filmes').onclick=()=>{n+=8;desenha()};
+fetch('filmes.json').then(r=>r.json()).then(j=>{todos=j;desenha()}).catch(()=>g('cartoes').textContent='Sem conexão para carregar os filmes.');})();
+</script>
+<style>.ctl nav [data-f]{display:none}</style>
+<script>document.querySelector("nav").append(Object.assign(document.createElement("a"),{href:"index.html",textContent:"🎬 Página de filmes",className:"bt edit"}));</script>
+</body></html>

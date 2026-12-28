@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peppe Play - Filmes</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              blue: '#0d6efd',
+              blueHover: '#0b5ed7',
+              green: '#15803d',
+              greenHover: '#166534',
+              bg: '#f4f6f9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Foco bem visível para navegação por controle remoto (Android TV) e teclado */
+    *:focus-visible {
+      outline: 3px solid #0d6efd;
+      outline-offset: 2px;
+    }
+    .dark *:focus-visible {
+      outline-color: #60a5fa;
+    }
+    /* Transição suave para tema claro/escuro */
+    body {
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    /* Esconde barra de rolagem horizontal em filtros no mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-[#f4f6f9] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Barra de Navegação Superior (Sticky) -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 sm:gap-3 flex-wrap xl:flex-nowrap justify-between">
+      
+      <!-- Esquerda: Menu + Logo + Busca -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-[260px]">
+        <button 
+          id="menuBtn"
+          aria-label="Abrir menu"
+          class="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Logo Peppe Play (SVG Inline) -->
+        <a href="#" class="flex items-center gap-2 shrink-0 group rounded-xl p-1" aria-label="Peppe Play Início">
+          <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200/80 dark:border-slate-700 flex items-center justify-center p-1">
+            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ppBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0ea5e9"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+                <linearGradient id="ppOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <!-- Moldura Tech -->
+              <path d="M12 20 C12 14, 16 12, 22 12 L38 12" stroke="url(#ppBlue)" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M52 34 L52 44 C52 50, 48 52, 42 52 L28 52" stroke="url(#ppBlue)" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M12 20 L12 44 C12 50, 16 52, 22 52" stroke="url(#ppBlue)" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <!-- P integrado ao Play -->
+              <path d="M24 22 L24 46" stroke="url(#ppBlue)" stroke-width="6" stroke-linecap="round"/>
+              <path d="M24 22 L42 32 L24 40 Z" fill="url(#ppOrange)" stroke="url(#ppOrange)" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Ondas de transmissão -->
+              <path d="M44 10 A 14 14 0 0 1 56 22" stroke="url(#ppOrange)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M44 16 A 8 8 0 0 1 50 22" stroke="url(#ppOrange)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="44" cy="22" r="2.2" fill="#ea580c"/>
+            </svg>
+          </div>
+          <div class="hidden sm:flex flex-col leading-none">
+            <span class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">PEPPE</span>
+            <span class="text-sm font-extrabold tracking-tight text-blue-600 dark:text-blue-400">PLAY</span>
+          </div>
+        </a>
+
+        <!-- Campo de Busca -->
+        <div class="relative flex-1 max-w-md">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar aqui (Enter procura no YouTube)"
+            class="w-full pl-4 pr-10 py-2 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Centro/Direita: Links de Navegação em Pílulas -->
+      <nav aria-label="Navegação principal" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <button class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold whitespace-nowrap transition">
+          Início
+        </button>
+        <button class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold whitespace-nowrap transition">
+          TV
+        </button>
+        <button class="px-4 py-2 rounded-full bg-brand-blue text-white text-sm font-semibold whitespace-nowrap shadow-sm">
+          Filmes
+        </button>
+        <button class="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold whitespace-nowrap transition">
+          Músicas e pastas
+        </button>
+      </nav>
+
+      <!-- Direita: Ações -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+        <button 
+          onclick="showToast('Modal de cadastro em breve no Modo Família!')"
+          class="px-4 py-2 rounded-full bg-brand-blue hover:bg-brand-blueHover text-white text-sm font-semibold whitespace-nowrap shadow-sm transition"
+        >
+          + Cadastrar
+        </button>
+
+        <button 
+          id="themeToggle"
+          aria-label="Alternar modo escuro"
+          title="Alternar modo claro/escuro"
+          class="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-amber-500 dark:text-amber-400 transition"
+        >
+          <!-- Ícone Lua -->
+          <svg id="moonIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+          <!-- Ícone Sol (visível no dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/>
+            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+        </button>
+
+        <button 
+          aria-label="Mais opções"
+          onclick="showToast('Opções extras: Exportar catálogo JSON e Modo Família.')"
+          class="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"/>
+            <circle cx="12" cy="12" r="2"/>
+            <circle cx="12" cy="19" r="2"/>
+          </svg>
+        </button>
+
+        <button 
+          onclick="showToast('PWA pronto para instalar no seu dispositivo!')"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold whitespace-nowrap transition"
+        >
+          <span>↓</span> Instalar app
+        </button>
+
+        <button 
+          id="reconnectBtn"
+          class="px-4 py-2 rounded-full bg-brand-green hover:bg-brand-greenHover text-white text-sm font-bold whitespace-nowrap shadow-sm transition"
+        >
+          Se sair do ar, aperte aqui
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    
+    <!-- Título da Página -->
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-5">
+      Filmes
+    </h1>
+
+    <!-- Barra Dupla de Filtros -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-7">
+      <!-- Esquerda: Gêneros -->
+      <div id="genreFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0" role="group" aria-label="Filtrar por gênero">
+        <!-- Gerado via JS -->
+      </div>
+
+      <!-- Direita: Origem / Plataforma -->
+      <div id="sourceFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0" role="group" aria-label="Filtrar por origem">
+        <!-- Gerado via JS -->
+      </div>
+    </div>
+
+    <!-- Grade de Cards de Filmes -->
+    <div id="moviesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+      <!-- Gerado via JS -->
+    </div>
+
+    <!-- Mensagem quando não houver resultados -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <p class="text-lg font-bold text-slate-700 dark:text-slate-200 mb-2">Nenhum filme encontrado com esse filtro.</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Tente selecionar "Todos" nos filtros ou limpar a busca.</p>
+      <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-brand-blue text-white text-sm font-semibold hover:bg-brand-blueHover transition">
+        Mostrar todos os filmes
+      </button>
+    </div>
+
+    <!-- Rodapé de Rolagem Infinita -->
+    <div id="loadMoreSection" class="mt-10 flex flex-col items-center justify-center gap-2.5">
+      <button 
+        id="loadMoreBtn"
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 text-sm sm:text-base font-semibold shadow-sm transition"
+      >
+        <span>↓</span> Carregar mais filmes
+      </button>
+      <p id="loadMoreHint" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Carregando mais filmes automaticamente ao rolar
+      </p>
+    </div>
+  </main>
+
+  <!-- Modal do Player / Detalhes do Filme -->
+  <div 
+    id="playerModal" 
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+        <button 
+          id="closeModalBtn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold transition"
+        >
+          ← Voltar para Filmes
+        </button>
+        <div class="flex items-center gap-2">
+          <span id="modalSourceBadge" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200"></span>
+        </div>
+      </div>
+
+      <!-- Área do Player -->
+      <div id="modalPlayerContainer" class="relative w-full aspect-video bg-black flex items-center justify-center">
+        <!-- Inserido dinamicamente -->
+      </div>
+
+      <!-- Rodapé / Ações do Modal -->
+      <div class="p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+          <div>
+            <h2 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white"></h2>
+            <p id="modalMeta" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <span id="modalContributor" class="text-sm font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full self-start"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button 
+            onclick="showToast('Buscando TVs na rede local para transmitir...')"
+            class="w-full py-3 rounded-full bg-brand-blue hover:bg-brand-blueHover text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 16.1A5 5 0 015.9 20M2 12.05A9 9 0 019.95 20M2 8V6a2 2 0 012-2h16a2 2 0 012 2v12a2 2 0 01-2 2h-6M2 20h.01" />
+            </svg>
+            Transmitir para a TV
+          </button>
+          <button 
+            id="fullscreenBtn"
+            class="w-full py-3 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-sm sm:text-base border border-slate-200 dark:border-slate-700 transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+            </svg>
+            Tela cheia
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div 
+    id="toast" 
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2"
+    role="status"
+    aria-live="polite"
+  >
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    // Catálogo de Filmes (JSON embutido para funcionar offline e fácil manutenção no GitHub)
+    const catalogoFilmes = [{"id": "pAQiVCgv2CsLg79KKXUoMw", "titulo": "Big Buck Bunny", "genero": "Animação", "duracao": "10 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/pAQiVCgv2CsLg79KKXUoMw?autoplay=1", "urlOficial": "https://video.blender.org/w/pAQiVCgv2CsLg79KKXUoMw", "capa": "https://video.blender.org/lazy-static/thumbnails/bf1f3fb5-b119-4f9f-9930-8e20e892b898.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "8B5QmoLSS3mWJ4fmZZu3Ye", "titulo": "Spring", "genero": "Animação", "duracao": "8 min", "idioma": "6+", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/8B5QmoLSS3mWJ4fmZZu3Ye?autoplay=1", "urlOficial": "https://video.blender.org/w/8B5QmoLSS3mWJ4fmZZu3Ye", "capa": "https://video.blender.org/lazy-static/thumbnails/3d95fb3d-c866-42c8-9db1-fe82f48ccb95.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "2PcJe5aZqozRvH7MJ8BTmC", "titulo": "Sintel", "genero": "Animação", "duracao": "15 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/2PcJe5aZqozRvH7MJ8BTmC?autoplay=1", "urlOficial": "https://video.blender.org/w/2PcJe5aZqozRvH7MJ8BTmC", "capa": "https://video.blender.org/lazy-static/thumbnails/0eb052d0-fd51-43e6-aa33-ecdbf77a5d40.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "x3QKwgFXGZQ7yvCTD2wHJA", "titulo": "Caminandes 2: Gran Dillama", "genero": "Animação", "duracao": "2 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/x3QKwgFXGZQ7yvCTD2wHJA?autoplay=1", "urlOficial": "https://video.blender.org/w/x3QKwgFXGZQ7yvCTD2wHJA", "capa": "https://video.blender.org/lazy-static/thumbnails/fb70d459-48d2-4db5-adba-813c84f9200a.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "dnayqfMS4PAE9pSZ3kyVUb", "titulo": "Glass Half", "genero": "Animação", "duracao": "3 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/dnayqfMS4PAE9pSZ3kyVUb?autoplay=1", "urlOficial": "https://video.blender.org/w/dnayqfMS4PAE9pSZ3kyVUb", "capa": "https://video.blender.org/lazy-static/thumbnails/64222c8a-c4c7-4b3b-9850-7fb2078edcf6.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "xymLD6rkpHNug3fzzMyhmZ", "titulo": "Coffee Run", "genero": "Animação", "duracao": "3 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/xymLD6rkpHNug3fzzMyhmZ?autoplay=1", "urlOficial": "https://video.blender.org/w/xymLD6rkpHNug3fzzMyhmZ", "capa": "https://video.blender.org/lazy-static/thumbnails/ff8fe61b-026f-4f07-b66b-2a790d6f6ab1.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "pkDDcE7HiLU3UTGmRV1nJG", "titulo": "Wing It!", "genero": "Animação", "duracao": "4 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/pkDDcE7HiLU3UTGmRV1nJG?autoplay=1", "urlOficial": "https://video.blender.org/w/pkDDcE7HiLU3UTGmRV1nJG", "capa": "https://video.blender.org/lazy-static/thumbnails/d817984e-6b27-46b9-9222-3952afd3e28c.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "4pSeQCu9XXz9wWMh5gTNMf", "titulo": "Singularity", "genero": "Animação", "duracao": "7 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/4pSeQCu9XXz9wWMh5gTNMf?autoplay=1", "urlOficial": "https://video.blender.org/w/4pSeQCu9XXz9wWMh5gTNMf", "capa": "https://video.blender.org/lazy-static/thumbnails/54d3fc9c-96ba-4108-bb2f-ba27f5c71ae9.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "8KerEHuf8qyGtCVoAoEdzQ", "titulo": "Hero", "genero": "Animação", "duracao": "4 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/8KerEHuf8qyGtCVoAoEdzQ?autoplay=1", "urlOficial": "https://video.blender.org/w/8KerEHuf8qyGtCVoAoEdzQ", "capa": "https://video.blender.org/lazy-static/thumbnails/b2806123-13f5-43c7-a5da-6b263db351d3.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "rhMeBiBURa2KgsAfkC6kda", "titulo": "Elephants Dream", "genero": "Animação", "duracao": "11 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/rhMeBiBURa2KgsAfkC6kda?autoplay=1", "urlOficial": "https://video.blender.org/w/rhMeBiBURa2KgsAfkC6kda", "capa": "https://video.blender.org/lazy-static/thumbnails/cccc3e60-0291-4ecc-aa56-39b2e2c7d0d5.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "hs1zJY8mdr3iH2JNmxpeGV", "titulo": "Tears of Steel", "genero": "Ficção e ação", "duracao": "12 min", "idioma": "12+", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/hs1zJY8mdr3iH2JNmxpeGV?autoplay=1", "urlOficial": "https://video.blender.org/w/hs1zJY8mdr3iH2JNmxpeGV", "capa": "https://video.blender.org/lazy-static/thumbnails/8533ea43-4271-4a57-9694-e9d0b35e1aa1.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "1AKMruUNPJQQQ4bvtHYVZQ", "titulo": "Charge", "genero": "Ficção e ação", "duracao": "4 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/1AKMruUNPJQQQ4bvtHYVZQ?autoplay=1", "urlOficial": "https://video.blender.org/w/1AKMruUNPJQQQ4bvtHYVZQ", "capa": "https://video.blender.org/lazy-static/thumbnails/ffd458f8-adaf-4d95-8e09-8cbef33fd9b4.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "mziZQzmf95pGMSqk7BPZvi", "titulo": "Sprite Fright", "genero": "Ficção e ação", "duracao": "11 min", "idioma": "13+", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/mziZQzmf95pGMSqk7BPZvi?autoplay=1", "urlOficial": "https://video.blender.org/w/mziZQzmf95pGMSqk7BPZvi", "capa": "https://video.blender.org/lazy-static/thumbnails/ff105d09-ca07-4128-b5f7-6e25351bb899.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "wfW3bDTkUhQKRnEfT9Wpeq", "titulo": "Cosmos Laundromat", "genero": "Ficção e ação", "duracao": "12 min", "idioma": "13+", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/wfW3bDTkUhQKRnEfT9Wpeq?autoplay=1", "urlOficial": "https://video.blender.org/w/wfW3bDTkUhQKRnEfT9Wpeq", "capa": "https://video.blender.org/lazy-static/thumbnails/f507dfdc-e73e-45a4-9778-d758cbe1ce96.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "e6GZbnEzN3psna92oSFMDb", "titulo": "Bastidores de Sintel", "genero": "Bastidores", "duracao": "58 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/e6GZbnEzN3psna92oSFMDb?autoplay=1", "urlOficial": "https://video.blender.org/w/e6GZbnEzN3psna92oSFMDb", "capa": "https://video.blender.org/lazy-static/thumbnails/016844f2-352e-4484-9efd-3bbcb50f2859.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "pT59NDdBRLHX3zmnvGNm9c", "titulo": "Bastidores de Singularity", "genero": "Bastidores", "duracao": "17 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/pT59NDdBRLHX3zmnvGNm9c?autoplay=1", "urlOficial": "https://video.blender.org/w/pT59NDdBRLHX3zmnvGNm9c", "capa": "https://video.blender.org/lazy-static/thumbnails/20e30370-6e80-4b08-9eb3-55c436221ed2.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "rJH1ZsahbNi6MzJNFTH9cE", "titulo": "Bastidores de Charge", "genero": "Bastidores", "duracao": "11 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/rJH1ZsahbNi6MzJNFTH9cE?autoplay=1", "urlOficial": "https://video.blender.org/w/rJH1ZsahbNi6MzJNFTH9cE", "capa": "https://video.blender.org/lazy-static/thumbnails/2a7f219f-6db8-46ff-8ef2-694738d5f46e.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}, {"id": "b3NFGS1Un3X8359xBz9q6E", "titulo": "Bastidores de Llamigos", "genero": "Bastidores", "duracao": "5 min", "idioma": "idade não informada", "origem": "Blender", "modo": "embed", "embedUrl": "https://video.blender.org/videos/embed/b3NFGS1Un3X8359xBz9q6E?autoplay=1", "urlOficial": "https://video.blender.org/w/b3NFGS1Un3X8359xBz9q6E", "capa": "https://video.blender.org/lazy-static/thumbnails/c7bec569-d524-4cf9-bf4d-f9f18537c2b6.jpg", "contribuidor": "© Blender", "ativo": true, "gradiente": "from-indigo-700 via-blue-800 to-slate-900"}];
+
+    const GENEROS = ["Todos", "Animação", "Ficção e ação", "Bastidores"];
+    const ORIGENS = ["Todos", "Blender"];
+    const PAGE_SIZE = 8;
+
+    let state = {
+      genero: "Todos",
+      origem: "Todos",
+      busca: "",
+      visiveis: PAGE_SIZE
+    };
+
+    const genreContainer = document.getElementById("genreFilters");
+    const sourceContainer = document.getElementById("sourceFilters");
+    const moviesGrid = document.getElementById("moviesGrid");
+    const emptyState = document.getElementById("emptyState");
+    const loadMoreSection = document.getElementById("loadMoreSection");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    // Renderizar botões de filtro de Gênero
+    function renderGenreFilters() {
+      genreContainer.innerHTML = GENEROS.map(g => {
+        const active = state.genero === g;
+        return `
+          <button
+            data-genre="${g}"
+            class="px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition shrink-0 ${
+              active
+                ? "bg-brand-blue text-white shadow-sm"
+                : "bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+            }"
+            aria-pressed="${active}"
+          >
+            ${g}
+          </button>
+        `;
+      }).join("");
+
+      genreContainer.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.genero = btn.dataset.genre;
+          state.visiveis = PAGE_SIZE;
+          renderGenreFilters();
+          renderMovies();
+        });
+      });
+    }
+
+    // Renderizar botões de filtro de Origem
+    function renderSourceFilters() {
+      sourceContainer.innerHTML = ORIGENS.map(o => {
+        const active = state.origem === o;
+        return `
+          <button
+            data-source="${o}"
+            class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition shrink-0 ${
+              active
+                ? "bg-slate-200/90 dark:bg-slate-700 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500"
+                : "bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+            }"
+            aria-pressed="${active}"
+          >
+            ${o}
+          </button>
+        `;
+      }).join("");
+
+      sourceContainer.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.origem = btn.dataset.source;
+          state.visiveis = PAGE_SIZE;
+          renderSourceFilters();
+          renderMovies();
+        });
+      });
+    }
+
+    // Filtrar lista de filmes
+    function getFilteredMovies() {
+      return catalogoFilmes.filter(item => {
+        if (!item.ativo) return false;
+        const matchGenero = state.genero === "Todos" || item.genero === state.genero;
+        const matchOrigem = state.origem === "Todos" || item.origem === state.origem;
+        const term = state.busca.trim().toLowerCase();
+        const matchBusca = !term ||
+          item.titulo.toLowerCase().includes(term) ||
+          item.genero.toLowerCase().includes(term) ||
+          item.origem.toLowerCase().includes(term) ||
+          item.contribuidor.toLowerCase().includes(term);
+        return matchGenero && matchOrigem && matchBusca;
+      });
+    }
+
+    // Renderizar grade de filmes
+    function renderMovies() {
+      const filtrados = getFilteredMovies();
+      const pagina = filtrados.slice(0, state.visiveis);
+
+      if (filtrados.length === 0) {
+        moviesGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        loadMoreSection.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      moviesGrid.innerHTML = pagina.map(movie => {
+        const hasCapa = movie.capa && movie.capa.length > 0;
+        return `
+          <article class="group flex flex-col">
+            <button
+              onclick="openModal('${movie.id}')"
+              class="text-left w-full rounded-2xl overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 transition-transform duration-200 hover:-translate-y-0.5"
+              aria-label="Assistir ${movie.titulo} (${movie.origem})"
+            >
+              <!-- Miniatura 16:9 -->
+              <div class="relative aspect-video w-full rounded-2xl overflow-hidden shadow-md bg-gradient-to-br ${movie.gradiente} border border-slate-200/80 dark:border-slate-800">
+                ${
+                  hasCapa
+                    ? `<img src="${movie.capa}" alt="${movie.titulo}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'" />`
+                    : ""
+                }
+                <!-- Fallback artístico elegante com título estilizado -->
+                <div class="absolute inset-0 flex flex-col items-center justify-end p-4 bg-gradient-to-t from-black/75 via-black/15 to-transparent ${hasCapa ? 'opacity-90 group-hover:opacity-100' : ''}">
+                  <span class="text-white font-black text-lg sm:text-xl tracking-wide uppercase drop-shadow-md text-center leading-tight">
+                    ${movie.titulo.replace(/\s*\(\d{4}\)/, '')}
+                  </span>
+                </div>
+                <!-- Ícone de Play discreto ao passar o mouse -->
+                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/25">
+                  <div class="w-12 h-12 rounded-full bg-white/95 text-brand-blue flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            <!-- Legenda limpa abaixo da miniatura -->
+            <div class="pt-2.5 px-1 flex flex-col gap-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-bold text-slate-900 dark:text-white text-[15px] leading-snug truncate">
+                  ${movie.titulo}
+                </h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shrink-0 shadow-xs">
+                  ${movie.origem}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span>${movie.duracao} • ${movie.idioma}</span>
+                <span class="font-medium text-slate-500 dark:text-slate-400">${movie.contribuidor}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Mostrar/esconder botão "Carregar mais filmes"
+      if (state.visiveis < filtrados.length) {
+        loadMoreSection.classList.remove("hidden");
+      } else {
+        loadMoreSection.classList.add("hidden");
+      }
+    }
+
+    // Carregar mais itens
+    function loadMore() {
+      const filtrados = getFilteredMovies();
+      if (state.visiveis < filtrados.length) {
+        state.visiveis += PAGE_SIZE;
+        renderMovies();
+      }
+    }
+
+    loadMoreBtn.addEventListener("click", loadMore);
+
+    // Rolagem infinita automática via IntersectionObserver
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          loadMore();
+        }
+      }, { rootMargin: "150px" });
+      observer.observe(loadMoreSection);
+    }
+
+    // Busca em tempo real
+    searchInput.addEventListener("input", (e) => {
+      state.busca = e.target.value;
+      state.visiveis = PAGE_SIZE;
+      renderMovies();
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && searchInput.value.trim()) {
+        showToast(`Filtrando "${searchInput.value.trim()}" no catálogo...`);
+      }
+    });
+
+    function resetFilters() {
+      state.genero = "Todos";
+      state.origem = "Todos";
+      state.busca = "";
+      state.visiveis = PAGE_SIZE;
+      searchInput.value = "";
+      renderGenreFilters();
+      renderSourceFilters();
+      renderMovies();
+    }
+
+    // Modal do Player
+    const playerModal = document.getElementById("playerModal");
+    const modalPlayerContainer = document.getElementById("modalPlayerContainer");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalSourceBadge = document.getElementById("modalSourceBadge");
+    const modalContributor = document.getElementById("modalContributor");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function openModal(id) {
+      const movie = catalogoFilmes.find(m => m.id === id);
+      if (!movie) return;
+
+      modalTitle.textContent = movie.titulo;
+      modalMeta.textContent = `${movie.genero} • ${movie.duracao} • ${movie.idioma}`;
+      modalSourceBadge.textContent = movie.origem;
+      modalContributor.textContent = `${movie.contribuidor}`;
+
+      if (movie.modo === "embed" && movie.embedUrl) {
+        modalPlayerContainer.innerHTML = `
+          <iframe 
+            src="${movie.embedUrl}" 
+            title="${movie.titulo}"
+            class="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowfullscreen
+          ></iframe>
+        `;
+      } else {
+        modalPlayerContainer.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br ${movie.gradiente}">
+            <p class="text-white/90 text-sm sm:text-base font-medium mb-2">Disponível gratuitamente na plataforma oficial:</p>
+            <h3 class="text-white text-2xl sm:text-3xl font-extrabold mb-6">${movie.origem}</h3>
+            <a 
+              href="${movie.urlOficial}" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-slate-900 font-bold text-sm sm:text-base shadow-lg hover:bg-slate-100 transition"
+            >
+              Abrir ${movie.titulo} em ${movie.origem} ↗
+            </a>
+          </div>
+        `;
+      }
+
+      playerModal.classList.remove("hidden");
+      playerModal.classList.add("flex");
+      closeModalBtn.focus();
+    }
+
+    function closeModal() {
+      playerModal.classList.add("hidden");
+      playerModal.classList.remove("flex");
+      modalPlayerContainer.innerHTML = "";
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    playerModal.addEventListener("click", (e) => {
+      if (e.target === playerModal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !playerModal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    // Tela cheia no player
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        modalPlayerContainer.requestFullscreen?.().catch(() => {
+          showToast("Tela cheia não disponível neste navegador.");
+        });
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    // Botão de Emergência / Reconectar
+    document.getElementById("reconnectBtn").addEventListener("click", () => {
+      const q = modalPlayerContainer.querySelector("iframe"); if (q) q.src = q.src; else location.reload();
+    });
+
+    // Toast
+    let toastTimer;
+    function showToast(msg, icon = "ℹ️") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 3000);
+    }
+
+    // Modo Claro / Escuro
+    const themeToggle = document.getElementById("themeToggle");
+    const moonIcon = document.getElementById("moonIcon");
+    const sunIcon = document.getElementById("sunIcon");
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      moonIcon.classList.toggle("hidden", isDark);
+      sunIcon.classList.toggle("hidden", !isDark);
+    });
+
+    // Inicialização
+    renderGenreFilters();
+    renderSourceFilters();
+    renderMovies();
+  </script>
+<a href="musicas.html" style="position:fixed;right:16px;bottom:16px;z-index:30;background:#065fd4;color:#fff;padding:16px 22px;border-radius:30px;font-weight:700;box-shadow:0 4px 12px #0004">🎵 Músicas e TV</a>
+</body>
+</html>
